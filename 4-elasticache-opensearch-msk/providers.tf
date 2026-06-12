@@ -1,0 +1,21 @@
+terraform {
+  required_version = ">= 1.6.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.60"
+    }
+  }
+}
+
+# Region comes from AWS_DEFAULT_REGION / AWS_REGION env var or the aws_region
+# variable below. No static credentials in code — the provider reads them from
+# the standard chain (env vars, shared ~/.aws/credentials, or an IAM role).
+provider "aws" {
+  region = var.aws_region
+
+  default_tags {
+    tags = local.common_tags
+  }
+}

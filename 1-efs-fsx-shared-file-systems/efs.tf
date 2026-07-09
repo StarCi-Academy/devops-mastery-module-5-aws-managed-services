@@ -21,9 +21,15 @@ resource "aws_efs_file_system" "shared" {
   encrypted = true
 
   # Move files to the cheaper Infrequent Access tier after 30 days of no
-  # access, and bring them back to primary storage on first access.
+  # access, and bring them back to primary storage on first access. The EFS
+  # API rejects a single lifecycle_policy block combining both transitions
+  # ("LifecyclePolicy objects specified are malformed") — each transition
+  # must be its own block.
   lifecycle_policy {
-    transition_to_ia                    = "AFTER_30_DAYS"
+    transition_to_ia = "AFTER_30_DAYS"
+  }
+
+  lifecycle_policy {
     transition_to_primary_storage_class = "AFTER_1_ACCESS"
   }
 

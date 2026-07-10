@@ -254,9 +254,13 @@ resource "aws_instance" "bastion" {
     apt-get install -y redis-tools jq curl wget openjdk-17-jdk unzip awscli
 
     # Download Kafka binary for console producer/consumer tools.
+    # downloads.apache.org only mirrors current releases -- older versions like
+    # 3.6.0 are pruned from the mirror network and only remain on the permanent
+    # archive. Fall back to archive.apache.org so this survives mirror rotation.
     KAFKA_VER="3.6.0"
     SCALA_VER="2.13"
-    wget -q "https://downloads.apache.org/kafka/$${KAFKA_VER}/kafka_$${SCALA_VER}-$${KAFKA_VER}.tgz" -O /tmp/kafka.tgz
+    wget -q "https://downloads.apache.org/kafka/$${KAFKA_VER}/kafka_$${SCALA_VER}-$${KAFKA_VER}.tgz" -O /tmp/kafka.tgz \
+      || wget -q "https://archive.apache.org/dist/kafka/$${KAFKA_VER}/kafka_$${SCALA_VER}-$${KAFKA_VER}.tgz" -O /tmp/kafka.tgz
     tar -xzf /tmp/kafka.tgz -C /home/ubuntu/
     mv "/home/ubuntu/kafka_$${SCALA_VER}-$${KAFKA_VER}" /home/ubuntu/kafka
     chown -R ubuntu:ubuntu /home/ubuntu/kafka
